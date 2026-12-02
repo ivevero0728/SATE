@@ -56,4 +56,4 @@ if st.button("Clasificar con IA"):
     else:
         st.success("🟢 VERDE - SIN RIESGO")
 
-st.subheader(f"Todos los de {grado_sel} {grupo_sel
+st.subheader(f"Todos los de {grado_sel} {grupo_sel}")
