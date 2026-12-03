@@ -1,261 +1,254 @@
 import streamlit as st
 import pandas as pd
-import random
+import numpy as np
 
-st.set_page_config(page_title="SATE", page_icon="🎓")
-st.title("SATE - Sistema de Alerta Temprana Escolar")
-st.write("**Ivette Avila Flores y Veronica Isabel Sanchez Vazquez**")
-st.write("Ayuda a los maestros a detectar a tiempo a los alumnos en riesgo")
+st.set_page_config(page_title="SATE - Clasifica Estudios", page_icon="🎓", layout="wide")
 
-# ===== MEMORIA =====
-if "muro" not in st.session_state:
-    st.session_state.muro = [
-        {"nombre": "Profe Juan", "emoji": "Tengo una idea", "mensaje": "Vamos a hacer un club de Matematicas para los alumnos en rojo"},
-        {"nombre": "Mama de Sofia", "emoji": "Quiero felicitar", "mensaje": "Sofia ya entrega todas sus tareas, felicidades!"},
-        {"nombre": "Ivette", "emoji": "Feliz", "mensaje": "Nuestra app SATE ya esta funcionando, esperamos que les ayude!"},
-    ]
-if "reportes" not in st.session_state:
-    st.session_state.reportes = [
-        {"alumno": "Maria Gonzalez", "fecha": "02/12/2026", "tipo": "Hablar con papas", "texto": "Hable con su mama, va a repasar Matematicas 20 min al dia."},
-        {"alumno": "Jose Perez", "fecha": "02/12/2026", "tipo": "Felicitacion", "texto": "Jose mejoro mucho, ya entrega todas sus tareas."},
-    ]
-if "chat" not in st.session_state:
-    st.session_state.chat = [
-        {"quien": "Asistente", "texto": "Hola! Soy el Asistente SATE. Preguntame por un alumno, por los de rojo, por la materia mas dificil, o por un consejo."}
-    ]
+# =========================================================
+# 🎨 TEMA CON TODO EL COLOR + SÍMBOLOS
+# =========================================================
+st.markdown("""
+<style>
+.stApp { background: linear-gradient(180deg, #E8F8F5 0%, #FEF9E7 45%, #FDEDEC 100%); }
+h1 { color:#1B5E20 !important; text-align:center; font-size:44px !important; }
+.banner-azul { background:linear-gradient(135deg,#5DADE2,#2E86C1); color:white; padding:20px; border-radius:20px; text-align:center; font-size:28px; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+.banner-morado { background:linear-gradient(135deg,#BB8FCE,#8E44AD); color:white; padding:20px; border-radius:20px; text-align:center; font-size:28px; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+.banner-naranja { background:linear-gradient(135deg,#F5B041,#E67E22); color:white; padding:20px; border-radius:20px; text-align:center; font-size:28px; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+.banner-verde { background:linear-gradient(135deg,#58D68D,#27AE60); color:white; padding:20px; border-radius:20px; text-align:center; font-size:28px; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+.banner-robot { background:linear-gradient(135deg,#5DADE2,#1A5276); color:white; padding:22px; border-radius:20px; text-align:center; font-size:28px; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+.banner-materias { background:linear-gradient(135deg,#F1948A,#F9E79F,#82E0AA,#85C1E9); color:#1A5276; padding:20px; border-radius:20px; text-align:center; font-size:28px; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+.tarjeta-verde { background:linear-gradient(135deg,#2ECC71,#27AE60); color:white; padding:18px; border-radius:18px; text-align:center; font-size:20px; font-weight:bold; box-shadow:0 4px 10px rgba(0,0,0,0.25); }
+.tarjeta-amarilla { background:linear-gradient(135deg,#F9E79F,#F1C40F); color:#5D4037; padding:18px; border-radius:18px; text-align:center; font-size:20px; font-weight:bold; box-shadow:0 4px 10px rgba(0,0,0,0.25); }
+.tarjeta-roja { background:linear-gradient(135deg,#F1948A,#E74C3C); color:white; padding:18px; border-radius:18px; text-align:center; font-size:20px; font-weight:bold; box-shadow:0 4px 10px rgba(0,0,0,0.25); }
+.tarjeta-azul { background:linear-gradient(135deg,#5DADE2,#2E86C1); color:white; padding:18px; border-radius:18px; text-align:center; font-size:20px; font-weight:bold; box-shadow:0 4px 10px rgba(0,0,0,0.25); }
+.caja-roja { background:#FDEDEC; border:4px solid #E74C3C; padding:18px; border-radius:16px; }
+.caja-amarilla { background:#FEF9E7; border:4px solid #F1C40F; padding:18px; border-radius:16px; }
+.caja-verde { background:#EAFAF1; border:4px solid #2ECC71; padding:18px; border-radius:16px; }
+.caja-asistente { background:#EBF5FB; border:4px solid #2E86C1; padding:18px; border-radius:16px; }
+</style>
+""", unsafe_allow_html=True)
 
-# ===== DATOS =====
-nombres = ["Maria Gonzalez", "Jose Perez", "Ana Lopez", "Luis Martinez", "Sofia Hernandez",
-"Carlos Garcia", "Valentina Rodriguez", "Diego Sanchez", "Camila Ramirez", "Miguel Torres",
-"Lucia Fernandez", "Alejandro Diaz", "Daniela Morales", "Fernando Ruiz", "Paola Jimenez",
-"Juan Herrera", "Andrea Mendoza", "Pablo Castro", "Elena Ortiz", "Ricardo Nunez"]
-materias = ["Matematicas", "Espanol", "Ciencias", "Historia", "Ingles"]
+st.title("🎓 SATE - Clasifica Estudios 🎓")
+st.markdown("<h3 style='text-align:center;'>🟢 😃 Bien &nbsp;|&nbsp; 🟡 😐 Regular &nbsp;|&nbsp; 🔴 😢 Mal</h3>", unsafe_allow_html=True)
+st.markdown("### 🗺️ GUÍA RÁPIDA PARA QUE NO TE PIERDAS: &nbsp; 📚 Salón &nbsp;|&nbsp; 👩‍🎓 Estudiante &nbsp;|&nbsp; 📋 Materias &nbsp;|&nbsp; 🎛️ Simulador &nbsp;|&nbsp; 📊 Lista &nbsp;|&nbsp; 🤖 Asistente")
 
-def crear_alumno(nombre):
-    califs = {m: round(random.uniform(5, 10), 1) for m in materias}
-    promedio = round(sum(califs.values()) / len(califs), 1)
-    faltas = random.randint(0, 10)
-    asistencia = 100 - (faltas * 3)
-    tareas = random.randint(50, 100)
-    participacion = random.choice(["Baja", "Media", "Alta"])
-    materia_baja = min(califs, key=califs.get)
-    materia_alta = max(califs, key=califs.get)
-    if promedio < 6 or faltas >= 6:
-        motivo = f"Va mal por {materia_baja} y tiene {faltas} faltas"
-        consejo = f"Repasar {materia_baja} 20 min al dia y hablar con sus papas"
-        riesgo = "ROJO - RIESGO ALTO"
-    elif promedio < 7.5:
-        motivo = f"Va regular, le cuesta {materia_baja}"
-        consejo = f"Practicar mas {materia_baja}, va bien en {materia_alta}"
-        riesgo = "AMARILLO - CUIDADO"
-    else:
-        motivo = f"Va muy bien, su mejor materia es {materia_alta}"
-        consejo = "Felicitarlo y seguir motivandolo"
-        riesgo = "VERDE - VA BIEN"
-    fila = {"Nombre": nombre, "Promedio": promedio, "Faltas": faltas,
-            "Asistencia %": asistencia, "Tareas %": tareas, "Participacion": participacion,
-            "Materia mas baja": materia_baja, "Materia mas alta": materia_alta,
-            "Por que va asi": motivo, "Consejo": consejo, "Riesgo": riesgo}
-    for m in materias:
-        fila[m] = califs[m]
-    return fila
+# =========================================================
+# 📚 MATERIAS + FUNCIONES DE COLOR
+# =========================================================
+MATERIAS = ["Matemáticas","Español","Historia","Ciencias","Inglés","Educación Física"]
+EMOJIS = {"Matemáticas":"📐","Español":"📖","Historia":"🏛️","Ciencias":"🔬","Inglés":"🇬🇧","Educación Física":"⚽"}
 
-if "datos_fijos" not in st.session_state:
-    st.session_state.datos_fijos = [crear_alumno(n) for n in nombres]
-df_fijo = pd.DataFrame(st.session_state.datos_fijos)
-rojos = len(df_fijo[df_fijo["Riesgo"].str.contains("ROJO")])
-amarillos = len(df_fijo[df_fijo["Riesgo"].str.contains("AMARILLO")])
-verdes = len(df_fijo[df_fijo["Riesgo"].str.contains("VERDE")])
+def color_materia(c):
+    if c < 6: return "🔴 ROJO"
+    elif c < 7.5: return "🟡 AMARILLO"
+    else: return "🟢 VERDE"
 
-# ===== FUNCION DEL ASISTENTE - AQUI ESTA LA MAGIA =====
-def responder_asistente(pregunta):
-    p = pregunta.lower()
-    # 1. Buscar un alumno por nombre
-    for nombre in nombres:
-        primer_nombre = nombre.split()[0].lower()
-        if primer_nombre in p or nombre.lower() in p:
-            info = df_fijo[df_fijo["Nombre"] == nombre].iloc[0]
-            return f"**{nombre}** va asi: Promedio {info['Promedio']}, Faltas {info['Faltas']}, Tareas {info['Tareas %']}%, Riesgo: {info['Riesgo']}. Su materia mas baja es {info['Materia mas baja']} y la mas alta es {info['Materia mas alta']}. Por que? {info['Por que va asi']}. Consejo: {info['Consejo']}"
-    # 2. Cuantos en rojo / amarillo / verde
-    if "rojo" in p or "riesgo" in p or "urgente" in p or "apoyo" in p:
-        lista = df_fijo[df_fijo["Riesgo"].str.contains("ROJO")]["Nombre"].tolist()
-        return f"Hay **{rojos}** alumnos en ROJO. Son: {', '.join(lista)}. Ellos necesitan apoyo urgente, hablar con sus papas y repaso."
-    if "amarillo" in p or "cuidado" in p:
-        lista = df_fijo[df_fijo["Riesgo"].str.contains("AMARILLO")]["Nombre"].tolist()
-        return f"Hay **{amarillos}** en AMARILLO. Son: {', '.join(lista)}. Van regular, hay que ayudarlos antes de que bajen a rojo."
-    if "verde" in p or "bien" in p or "mejores" in p or "felicitar" in p:
-        lista = df_fijo[df_fijo["Riesgo"].str.contains("VERDE")]["Nombre"].tolist()
-        return f"Hay **{verdes}** en VERDE, van muy bien. Son: {', '.join(lista)}. Hay que felicitarlos!"
-    # 3. Materia mas dificil
-    if "materia" in p or "dificil" in p or "cuesta" in p or "peor" in p:
-        proms = {m: round(df_fijo[m].mean(), 1) for m in materias}
-        peor = min(proms, key=proms.get)
-        mejor = max(proms, key=proms.get)
-        return f"La materia que mas les cuesta es **{peor}** con promedio {proms[peor]}. La que mejor les va es **{mejor}** con {proms[mejor]}. Te sugiero hacer un club de {peor}."
-    # 4. Faltas / asistencia
-    if "falta" in p or "asistencia" in p or "viene" in p:
-        top = df_fijo.sort_values("Faltas", ascending=False).head(3)
-        txt = ", ".join([f"{r['Nombre']} con {r['Faltas']} faltas" for _, r in top.iterrows()])
-        return f"Los que mas faltan son: {txt}. Habla con sus papas para ver por que faltan tanto."
-    # 5. Tareas
-    if "tarea" in p or "entrega" in p:
-        top = df_fijo.sort_values("Tareas %").head(3)
-        txt = ", ".join([f"{r['Nombre']} entrega solo {r['Tareas %']}%" for _, r in top.iterrows()])
-        return f"Los que menos entregan tareas son: {txt}. Puedes ponerles un recordatorio o una tabla de tareas."
-    # 6. Resumen / promedio general
-    if "resumen" in p or "general" in p or "grupo" in p or "clase" in p:
-        prom = round(df_fijo["Promedio"].mean(), 1)
-        return f"Resumen del grupo: Promedio general **{prom}**. Tenemos {rojos} en Rojo, {amarillos} en Amarillo y {verdes} en Verde. En general el grupo va regular, hay que reforzar."
-    # 7. Consejo
-    if "consejo" in p or "que hago" in p or "ayudar" in p or "que hacemos" in p:
-        return "Mi consejo: 1) Haz un club de Matematicas para los de rojo. 2) Felicita a los de verde para motivarlos. 3) Habla 5 min con los papas de los que faltan mucho. 4) Pon tareas cortas todos los dias."
-    # 8. Saludo
-    if "hola" in p or "quien eres" in p or "como te llamas" in p:
-        return "Hola! Soy el Asistente SATE, te ayudo a entender como va tu grupo. Preguntame por un alumno, por los de rojo, o por un consejo."
-    return "No entendi muy bien. Puedes preguntarme asi: 'Como va Maria?', 'Quienes estan en rojo?', 'Cual es la materia mas dificil?', 'Quien falta mucho?', 'Dame un consejo', 'Dame un resumen'."
+def semaforo_general(c,a,f):
+    if c < 6 or a < 60 or f >= 10: return "🔴 ROJO"
+    elif c < 7.5 or a < 75: return "🟡 AMARILLO"
+    else: return "🟢 VERDE"
 
-# ===== 5 PESTANAS =====
-tab1, tab2, tab3, tab4, tab5 = st.tabs(["SIMULADOR", "DATOS REALES", "REPORTES", "MURO", "ASISTENTE SATE"])
+def recomendacion(color):
+    if color=="🔴 ROJO": return "🚨 MANDAR A DIRECCIÓN | Llamar a papás, tutoría, plan urgente, seguimiento semanal"
+    elif color=="🟡 AMARILLO": return "🟡 LO MANEJA EL DOCENTE | Asesoría 30 min, compromiso de asistencia y tareas. Si en 2 semanas no mejora, pasa a ROJO"
+    else: return "🟢 TODO BIEN | Felicitarlo, puede ayudar a compañeros, seguimiento normal"
 
+# =========================================================
+# 👥 ESTUDIANTES INTEGRADOS: 12 SALONES x 20 ALUMNOS = 240
+# =========================================================
+@st.cache_data
+def crear_datos():
+    np.random.seed(42)
+    lista=[]
+    salones=[("Primero","A"),("Primero","B"),("Primero","C"),("Primero","D"),
+             ("Tercero","A"),("Tercero","B"),("Tercero","C"),("Tercero","D"),
+             ("Quinto","A"),("Quinto","B"),("Quinto","C"),("Quinto","D")]
+    nombres=["Ana","Luis","Maria","Carlos","Sofia","Diego","Valeria","Juan","Camila","Pedro","Lucia","Miguel","Daniela","Jorge","Fernanda","Alejandro","Paola","Ricardo","Andrea","Gabriela"]
+    apellidos=["Garcia","Lopez","Martinez","Hernandez","Gonzalez","Perez","Rodriguez","Sanchez","Ramirez","Torres"]
+    for grado,grupo in salones:
+        for i in range(1,21):
+            asist=int(np.random.randint(50,101)); tareas=int(np.random.randint(40,101)); faltas=int(np.random.randint(0,15))
+            fila={"matricula":f"{grado[:3].upper()}-{grupo}-{i:02d}",
+                  "nombre":f"{nombres[i-1]} {apellidos[np.random.randint(0,10)]}",
+                  "grado":grado,"grupo":grupo,"salon":f"{grado} {grupo}",
+                  "asistencia":asist,"tareas":tareas,"faltas":faltas}
+            notas=[]
+            for mat in MATERIAS:
+                c=round(np.random.uniform(4.0,10.0),1); fila[mat]=c; notas.append(c)
+            fila["calificacion"]=round(sum(notas)/len(notas),1)
+            lista.append(fila)
+    return pd.DataFrame(lista)
+
+datos=crear_datos()
+datos["semaforo"]=datos.apply(lambda r: semaforo_general(r["calificacion"],r["asistencia"],r["faltas"]),axis=1)
+datos["recomendacion"]=datos["semaforo"].apply(recomendacion)
+
+# =========================================================
+# 📚 SECCIÓN 1: SALÓN
+# =========================================================
+st.markdown("<div class='banner-azul'>📚 1️⃣ ELIGE EL SALÓN 📚<br><span style='font-size:17px;'>🏫 Aquí eliges el semestre y el grupo</span></div>", unsafe_allow_html=True)
+st.write("")
+c1,c2=st.columns(2)
+with c1: grado_sel=st.selectbox("📅 Semestre", ["Primero","Tercero","Quinto"])
+with c2: grupo_sel=st.selectbox("🏫 Grupo", ["A","B","C","D"])
+salon_sel=f"{grado_sel} {grupo_sel}"
+filtrados=datos[datos["salon"]==salon_sel].copy()
+c_rojo=len(filtrados[filtrados["semaforo"]=="🔴 ROJO"]); c_ama=len(filtrados[filtrados["semaforo"]=="🟡 AMARILLO"]); c_ver=len(filtrados[filtrados["semaforo"]=="🟢 VERDE"])
+k1,k2,k3,k4=st.columns(4)
+with k1: st.markdown(f"<div class='tarjeta-azul'>📚 {salon_sel}<br>👥 20 alumnos</div>", unsafe_allow_html=True)
+with k2: st.markdown(f"<div class='tarjeta-roja'>🔴 😢 ROJO - MAL<br>{c_rojo} alumnos</div>", unsafe_allow_html=True)
+with k3: st.markdown(f"<div class='tarjeta-amarilla'>🟡 😐 AMARILLO - REGULAR<br>{c_ama} alumnos</div>", unsafe_allow_html=True)
+with k4: st.markdown(f"<div class='tarjeta-verde'>🟢 😃 VERDE - BIEN<br>{c_ver} alumnos</div>", unsafe_allow_html=True)
+st.write("")
+
+# =========================================================
+# 👩‍🎓 SECCIÓN 2: ESTUDIANTE
+# =========================================================
+st.markdown("<div class='banner-morado'>👩‍🎓 2️⃣ ELIGE AL ESTUDIANTE 👨‍🎓<br><span style='font-size:17px;'>🔍 Aquí eliges a quién quieres revisar</span></div>", unsafe_allow_html=True)
+st.write("")
+alumno_nombre=st.selectbox("🔍 Busca al alumno", filtrados["nombre"].tolist())
+alumno=filtrados[filtrados["nombre"]==alumno_nombre].iloc[0]
+
+tab1,tab2,tab3,tab4=st.tabs(["📋 📚 DATOS ORIGINALES + MATERIAS","🎛️ 🎮 SIMULADOR","📊 👥 LOS 20 DEL SALÓN","🤖 💬 MINI ASISTENTE"])
+
+# =========================================================
+# 📋 SECCIÓN 3: DATOS ORIGINALES + MATERIAS A COLOR
+# =========================================================
 with tab1:
-    st.header("Simulador - Aqui SI puedes mover todo")
-    nombre_sim = st.selectbox("Elige un estudiante para simular", nombres)
-    st.write(f"Simulando a: **{nombre_sim}**")
-    cal_sim = st.slider("Calificacion promedio", 5.0, 10.0, 7.0)
-    faltas_sim = st.slider("Faltas", 0, 10, 2)
-    tareas_sim = st.slider("Tareas entregadas %", 0, 100, 80)
-    participacion_sim = st.selectbox("Participacion", ["Baja", "Media", "Alta"])
-    if st.button("Clasificar con IA"):
-        if cal_sim < 6 or faltas_sim >= 6:
-            st.error("ROJO - RIESGO ALTO")
-            st.write(f"Por que? Tiene {cal_sim} y {faltas_sim} faltas. Tareas {tareas_sim}%. Participacion {participacion_sim}. Consejo: Repaso urgente y hablar con papas.")
-        elif cal_sim < 7.5:
-            st.warning("AMARILLO - CUIDADO")
-            st.write(f"Por que? Va regular, calificacion {cal_sim}. Consejo: Practicar 20 min al dia.")
-        else:
-            st.success("VERDE - VA BIEN")
-            st.write("Por que? Buena calificacion y pocas faltas. Consejo: Felicitarlo.")
-
-with tab2:
-    st.header("Datos Reales - NO se pueden mover")
-    st.warning("Estos datos son solo para ver.")
-    grado_se = st.selectbox("Grado", ["Primero", "Tercero", "Quinto"])
-    grupo_se = st.selectbox("Grupo", ["A", "B", "C", "D"])
-    st.subheader(f"Todos los de {grado_se} {grupo_se} - 20 estudiantes")
-    c1, c2, c3 = st.columns(3)
-    c1.metric("En riesgo", rojos)
-    c2.metric("Cuidado", amarillos)
-    c3.metric("Van bien", verdes)
-    st.dataframe(df_fijo, use_container_width=True)
-    st.divider()
-    st.subheader("Ver detalle completo de un estudiante")
-    alumno = st.selectbox("Elige un estudiante", df_fijo["Nombre"])
-    info = df_fijo[df_fijo["Nombre"] == alumno].iloc[0]
-    if "ROJO" in info["Riesgo"]:
-        st.error(f"{info['Nombre']} - {info['Riesgo']}")
-    elif "AMARILLO" in info["Riesgo"]:
-        st.warning(f"{info['Nombre']} - {info['Riesgo']}")
+    st.markdown("<div class='banner-materias'>📋 📚 DATOS ORIGINALES + MATERIAS A COLOR 📚 📋<br><span style='font-size:16px;'>🔒 Estos datos NO se tocan, son tu respaldo real &nbsp;|&nbsp; 🔴 Reprobada &nbsp;|&nbsp; 🟡 Regular &nbsp;|&nbsp; 🟢 Bien</span></div>", unsafe_allow_html=True)
+    st.write(f"### 👩‍🎓 {alumno['nombre']} &nbsp;|&nbsp; 📚 {salon_sel} &nbsp;|&nbsp; 🪪 {alumno['matricula']} &nbsp;|&nbsp; ⭐ Promedio Original {alumno['calificacion']} &nbsp;|&nbsp; {alumno['semaforo']}")
+    cols=st.columns(3)
+    for idx, mat in enumerate(MATERIAS):
+        nota=alumno[mat]; colr=color_materia(nota)
+        clase="tarjeta-roja" if "ROJO" in colr else "tarjeta-amarilla" if "AMARILLO" in colr else "tarjeta-verde"
+        cara="😢 🔴" if "ROJO" in colr else "😐 🟡" if "AMARILLO" in colr else "😃 🟢"
+        with cols[idx%3]:
+            st.markdown(f"<div class='{clase}'>{EMOJIS[mat]} {mat}<br>{cara}<br>Calificación: {nota}<br>{colr}</div>", unsafe_allow_html=True)
+            st.write("")
+    a1,a2,a3,a4=st.columns(4)
+    a1.metric("⭐ Promedio Original", alumno["calificacion"])
+    a2.metric("✅ Asistencia Original", f"{alumno['asistencia']}%")
+    a3.metric("📝 Tareas Originales", f"{alumno['tareas']}%")
+    a4.metric("❌ Faltas Originales", alumno["faltas"])
+    if "ROJO" in alumno["semaforo"]:
+        st.markdown(f"<div class='caja-roja'><b>🔴 😢 EN GENERAL VA MAL</b><br>{alumno['recomendacion']}</div>", unsafe_allow_html=True)
+    elif "AMARILLO" in alumno["semaforo"]:
+        st.markdown(f"<div class='caja-amarilla'><b>🟡 😐 EN GENERAL VA REGULAR</b><br>{alumno['recomendacion']}</div>", unsafe_allow_html=True)
     else:
-        st.success(f"{info['Nombre']} - {info['Riesgo']}")
-    col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Promedio", info["Promedio"])
-    col2.metric("Faltas", info["Faltas"])
-    col3.metric("Asistencia", f"{info['Asistencia %']}%")
-    col4.metric("Tareas", f"{info['Tareas %']}%")
-    st.write(f"**Participacion:** {info['Participacion']}")
-    st.write(f"**Materia donde va mejor:** {info['Materia mas alta']}")
-    st.write(f"**Materia donde va peor:** {info['Materia mas baja']}")
-    st.write(f"**Por que va asi?** {info['Por que va asi']}")
-    st.write(f"**Consejo:** {info['Consejo']}")
-    for m in materias:
-        st.write(f"- {m}: **{info[m]}**")
+        st.markdown(f"<div class='caja-verde'><b>🟢 😃 EN GENERAL VA BIEN</b><br>{alumno['recomendacion']}</div>", unsafe_allow_html=True)
 
+# =========================================================
+# 🎛️ SECCIÓN 4: SIMULADOR A COLOR
+# =========================================================
+with tab2:
+    st.markdown("<div class='banner-naranja'>🎛️ 🎮 SIMULADOR - ¡A JUGAR A MOVER CALIFICACIONES! 🎮 🎛️<br><span style='font-size:16px;'>🖱️ Mueve las barritas y mira cómo cambia el color. El original NO se borra.</span></div>", unsafe_allow_html=True)
+    st.write("")
+    nuevos={}
+    cols2=st.columns(3)
+    for idx, mat in enumerate(MATERIAS):
+        with cols2[idx%3]:
+            nuevos[mat]=st.slider(f"🎲 {EMOJIS[mat]} {mat}", 0.0, 10.0, float(alumno[mat]), 0.1, key=f"sim_{mat}")
+    asi_sim=st.slider("✅ Asistencia simulada %", 0, 100, int(alumno["asistencia"]))
+    fal_sim=st.slider("❌ Faltas simuladas", 0, 30, int(alumno["faltas"]))
+    prom_sim=round(sum(nuevos.values())/len(nuevos),1)
+    color_sim=semaforo_general(prom_sim, asi_sim, fal_sim)
+    st.markdown(f"### 🎯 Promedio Simulado: {prom_sim} &nbsp;|&nbsp; Resultado: {color_sim}")
+    st.write(f"📊 Antes: Promedio {alumno['calificacion']} | Asistencia {alumno['asistencia']}% | Faltas {alumno['faltas']} ➡️ Ahora: Promedio {prom_sim} | Asistencia {asi_sim}% | Faltas {fal_sim}")
+    for mat, nota in nuevos.items():
+        st.write(f"{color_materia(nota)} {EMOJIS[mat]} {mat}: {nota}")
+    if "ROJO" in color_sim:
+        st.markdown(f"<div class='caja-roja'><b>🔴 😢 SE VA A ROJO - 🚨 MANDAR A DIRECCIÓN</b><br>1. 📄 Mandar reporte a Dirección / Tutoría<br>2. 📞 Llamar a papás<br>3. 📝 Plan urgente<br>4. 📅 Seguimiento semanal</div>", unsafe_allow_html=True)
+        st.text_area("✉️ Mensaje listo para copiar y mandar a Dirección:", f"ALERTA DIRECCIÓN: {alumno['nombre']} - {salon_sel} - {alumno['matricula']} en ROJO. Promedio simulado: {prom_sim}, Asistencia: {asi_sim}%, Faltas: {fal_sim}. Se solicita intervención de Dirección.", height=90)
+    elif "AMARILLO" in color_sim:
+        st.markdown(f"<div class='caja-amarilla'><b>🟡 😐 SE QUEDA EN AMARILLO - 👩‍🏫 LO MANEJA EL DOCENTE</b><br>1. 💬 Hablar con el alumno<br>2. 📚 Asesoría 30 min<br>3. ✍️ Compromiso de tareas y asistencia<br>4. ⏰ Revisar en 2 semanas, si no mejora pasa a ROJO</div>", unsafe_allow_html=True)
+    else:
+        st.markdown(f"<div class='caja-verde'><b>🟢 😃 SE QUEDA EN VERDE - 🎉 TODO BIEN</b><br>1. 👏 Felicitarlo<br>2. 🤝 Puede ayudar a compañeros<br>3. ✅ Seguimiento normal</div>", unsafe_allow_html=True)
+
+# =========================================================
+# 📊 SECCIÓN 5: LOS 20 DEL SALÓN
+# =========================================================
 with tab3:
-    st.header("Reportes del Maestro")
-    alumno_rep = st.selectbox("De que estudiante es el reporte?", nombres)
-    fecha = st.date_input("Fecha del reporte")
-    tipo = st.selectbox("Tipo de reporte", ["Buena conducta", "Baja calificacion", "Muchas faltas", "Hablar con papas", "Felicitacion", "Otro"])
-    reporte = st.text_area("Escribe tu reporte aqui", placeholder="Ej: Hable con la mama de Maria...")
-    if st.button("Guardar reporte"):
-        if reporte:
-            st.session_state.reportes.append({"alumno": alumno_rep, "fecha": str(fecha), "tipo": tipo, "texto": reporte})
-            st.success(f"Reporte guardado para {alumno_rep}")
-        else:
-            st.warning("Escribe algo primero")
-    st.divider()
-    st.subheader(f"Todos los reportes guardados ({len(st.session_state.reportes)})")
-    for r in st.session_state.reportes:
-        st.warning(f"**{r['alumno']} - {r['tipo']} - {r['fecha']}**\n\n{r['texto']}")
+    st.markdown("<div class='banner-verde'>📊 👥 LOS 20 DEL SALÓN 👥 📊<br><span style='font-size:16px;'>👀 Aquí están todos los alumnos de este salón con sus colores por materia</span></div>", unsafe_allow_html=True)
+    st.write("")
+    filtro=st.selectbox("🎨 Filtrar por color", ["👀 Todos","🔴 ROJO","🟡 AMARILLO","🟢 VERDE"])
+    mapa={"👀 Todos":None,"🔴 ROJO":"🔴 ROJO","🟡 AMARILLO":"🟡 AMARILLO","🟢 VERDE":"🟢 VERDE"}
+    mostrar=filtrados if mapa[filtro] is None else filtrados[filtrados["semaforo"]==mapa[filtro]]
+    def pintar(row):
+        if "ROJO" in row["semaforo"]: c="background-color:#FADBD8"
+        elif "AMARILLO" in row["semaforo"]: c="background-color:#FEF9E7"
+        else: c="background-color:#D5F5E3"
+        return [c]*len(row)
+    st.dataframe(mostrar[["matricula","nombre","salon","calificacion"]+MATERIAS+["asistencia","tareas","faltas","semaforo","recomendacion"]].style.apply(pintar, axis=1), use_container_width=True)
+    st.write(f"🔴 En ROJO mandar a Dirección: {c_rojo} &nbsp;|&nbsp; 🟡 En AMARILLO maneja el docente: {c_ama} &nbsp;|&nbsp; 🟢 En VERDE todo bien: {c_ver}")
 
+# =========================================================
+# 🤖 SECCIÓN 6: MINI ASISTENTE
+# =========================================================
 with tab4:
-    st.header("Muro de Interaccion")
-    tu_nombre = st.text_input("Tu nombre", placeholder="Ej: Profe Juan / Maria")
-    tu_mensaje = st.text_area("Que quieres decir?", placeholder="Ej: Hoy Maria mejoro mucho...")
-    emoji = st.selectbox("Como te sientes?", ["Feliz", "Preocupado", "Tengo una idea", "Quiero felicitar", "Necesito ayuda"])
-    if st.button("Publicar en el muro"):
-        if tu_nombre and tu_mensaje:
-            st.session_state.muro.append({"nombre": tu_nombre, "mensaje": tu_mensaje, "emoji": emoji})
-            st.success("Publicado!")
+    st.markdown("<div class='banner-robot'>🤖 💬 MINI ASISTENTE SATE 💬 🤖<br><span style='font-size:16px;'>👋 ¡Hola! Soy tu robot ayudante. Pregúntame de cualquier alumno, salón o materia.</span></div>", unsafe_allow_html=True)
+    st.write("")
+    st.markdown("<div class='caja-asistente'><b>🤖💡 ¿Qué puedo hacer por ti?</b><br>✅ 🔍 Buscar un alumno por su nombre<br>✅ 📚 Decirte de qué salón, semestre y grupo es<br>✅ 📋 Decirte cómo va en cada materia con su color<br>✅ 🎨 Decirte quiénes están en rojo, amarillo o verde en un salón</div>", unsafe_allow_html=True)
+    st.write("**✍️ Ejemplos para copiar y pegar:**")
+    st.write("👉 ¿Cómo va Ana de Primero A en Matemáticas?")
+    st.write("👉 ¿Quiénes están en rojo en Tercero B?")
+    st.write("👉 ¿Cómo va Luis de Quinto D?")
+    st.write("👉 ¿Cuántos en amarillo hay en Primero C?")
+    pregunta=st.text_input("💬 Escribe tu pregunta aquí:", placeholder="Ej: ¿Cómo va Ana de Primero A en Matemáticas?")
+    if st.button("🤖 Preguntar al Mini Asistente"):
+        if not pregunta.strip():
+            st.warning("🤖 Escríbeme una pregunta primero 😊")
         else:
-            st.warning("Pon tu nombre y tu mensaje")
-    st.divider()
-    st.subheader(f"Todos los mensajes ({len(st.session_state.muro)})")
-    for m in st.session_state.muro:
-        st.info(f"**{m['nombre']}** - {m['emoji']}\n\n{m['mensaje']}")
+            p=pregunta.lower()
+            salon_encontrado=None
+            for grado in ["primero","tercero","quinto"]:
+                for grupo in ["a","b","c","d"]:
+                    if f"{grado} {grupo}" in p: salon_encontrado=f"{grado.capitalize()} {grupo.upper()}"
+            materia_encontrada=None
+            for mat in MATERIAS:
+                if mat.lower() in p: materia_encontrada=mat
+            alumno_encontrado=None
+            for _, row in datos.iterrows():
+                if row["nombre"].split()[0].lower() in p:
+                    if salon_encontrado is None or row["salon"]==salon_encontrado:
+                        alumno_encontrado=row; break
+            if alumno_encontrado is not None:
+                a=alumno_encontrado
+                if materia_encontrada:
+                    nota=a[materia_encontrada]; colr=color_materia(nota)
+                    st.success(f"🤖 **{a['nombre']}** es de **📚 {a['salon']}** (Semestre {a['grado']}, Grupo {a['grupo']}) - 🪪 {a['matricula']}")
+                    if "ROJO" in colr: st.error(f"🔴 😢 En **{EMOJIS[materia_encontrada]} {materia_encontrada}** va MAL: **{nota}** - REPROBADA")
+                    elif "AMARILLO" in colr: st.warning(f"🟡 😐 En **{EMOJIS[materia_encontrada]} {materia_encontrada}** va REGULAR: **{nota}**")
+                    else: st.success(f"🟢 😃 En **{EMOJIS[materia_encontrada]} {materia_encontrada}** va BIEN: **{nota}**")
+                    st.write(f"⭐ Promedio general {a['calificacion']} - {a['semaforo']} | ✅ Asistencia {a['asistencia']}% | ❌ Faltas {a['faltas']}")
+                    st.write("📋 Sus otras materias:")
+                    for mat in MATERIAS: st.write(f"{color_materia(a[mat])} {EMOJIS[mat]} {mat}: {a[mat]}")
+                else:
+                    st.success(f"🤖 **{a['nombre']}** es de **📚 {a['salon']}** (Semestre {a['grado']}, Grupo {a['grupo']}) - 🪪 {a['matricula']}")
+                    st.write(f"⭐ Promedio {a['calificacion']} | {a['semaforo']} | ✅ {a['asistencia']}% | 📝 {a['tareas']}% | ❌ {a['faltas']} faltas")
+                    st.write(f"💡 {a['recomendacion']}")
+                    for mat in MATERIAS: st.write(f"{color_materia(a[mat])} {EMOJIS[mat]} {mat}: {a[mat]}")
+            elif salon_encontrado is not None and ("rojo" in p or "amarillo" in p or "verde" in p):
+                color_buscar="🔴 ROJO" if "rojo" in p else "🟡 AMARILLO" if "amarillo" in p else "🟢 VERDE"
+                sub=datos[(datos["salon"]==salon_encontrado)&(datos["semaforo"]==color_buscar)]
+                st.success(f"🤖 En **📚 {salon_encontrado}** hay **{len(sub)} en {color_buscar}**:")
+                for _, r in sub.iterrows(): st.write(f"- 👩‍🎓 {r['nombre']} - ⭐ {r['calificacion']} - 🪪 {r['matricula']}")
+            elif salon_encontrado is not None:
+                sub=datos[datos["salon"]==salon_encontrado]
+                st.success(f"🤖 **📚 {salon_encontrado}** tiene 20 alumnos. 🔴 {len(sub[sub['semaforo']=='🔴 ROJO'])} | 🟡 {len(sub[sub['semaforo']=='🟡 AMARILLO'])} | 🟢 {len(sub[sub['semaforo']=='🟢 VERDE'])}")
+                st.dataframe(sub[["nombre","calificacion","semaforo"]], use_container_width=True)
+            elif "cuantos" in p or "cuántos" in p:
+                st.info(f"🤖 En total son 240 alumnos: 🔴 {len(datos[datos['semaforo']=='🔴 ROJO'])} en rojo, 🟡 {len(datos[datos['semaforo']=='🟡 AMARILLO'])} en amarillo, 🟢 {len(datos[datos['semaforo']=='🟢 VERDE'])} en verde.")
+            else:
+                st.info("🤖 No te entendí. Prueba: *¿Cómo va Ana de Primero A en Matemáticas?*")
 
-# ===== TAB 5 - ASISTENTE MEJORADO =====
-with tab5:
-    st.header("Asistente SATE Virtual")
-    st.write("Preguntame lo que quieras del grupo. Te entiende aunque escribas con tus palabras.")
-
-    st.subheader("1. Preguntas rapidas - picale a una")
-    colA, colB = st.columns(2)
-    with colA:
-        if st.button("Quienes estan en rojo?"):
-            st.session_state.chat.append({"quien": "Tu", "texto": "Quienes estan en rojo?"})
-            st.session_state.chat.append({"quien": "Asistente", "texto": responder_asistente("quienes estan en rojo")})
-        if st.button("Cual es la materia mas dificil?"):
-            st.session_state.chat.append({"quien": "Tu", "texto": "Cual es la materia mas dificil?"})
-            st.session_state.chat.append({"quien": "Asistente", "texto": responder_asistente("materia mas dificil")})
-        if st.button("Quien falta mucho?"):
-            st.session_state.chat.append({"quien": "Tu", "texto": "Quien falta mucho?"})
-            st.session_state.chat.append({"quien": "Asistente", "texto": responder_asistente("quien falta mucho")})
-        if st.button("Dame un consejo"):
-            st.session_state.chat.append({"quien": "Tu", "texto": "Dame un consejo"})
-            st.session_state.chat.append({"quien": "Asistente", "texto": responder_asistente("dame un consejo")})
-    with colB:
-        if st.button("Quienes van muy bien?"):
-            st.session_state.chat.append({"quien": "Tu", "texto": "Quienes van muy bien?"})
-            st.session_state.chat.append({"quien": "Asistente", "texto": responder_asistente("quienes van bien")})
-        if st.button("Quien no entrega tareas?"):
-            st.session_state.chat.append({"quien": "Tu", "texto": "Quien no entrega tareas?"})
-            st.session_state.chat.append({"quien": "Asistente", "texto": responder_asistente("quien no entrega tareas")})
-        if st.button("Dame un resumen del grupo"):
-            st.session_state.chat.append({"quien": "Tu", "texto": "Dame un resumen del grupo"})
-            st.session_state.chat.append({"quien": "Asistente", "texto": responder_asistente("resumen del grupo")})
-        if st.button("Como va Maria?"):
-            st.session_state.chat.append({"quien": "Tu", "texto": "Como va Maria?"})
-            st.session_state.chat.append({"quien": "Asistente", "texto": responder_asistente("como va Maria")})
-
-    st.divider()
-    st.subheader("2. Escribeme tu pregunta - como en WhatsApp")
-    st.write("Ej: Como va Jose? / Quienes estan en amarillo? / Que materia les cuesta?")
-    pregunta_libre = st.text_input("Escribe aqui tu pregunta", placeholder="Ej: Como va Sofia?")
-    if st.button("Enviar pregunta"):
-        if pregunta_libre:
-            st.session_state.chat.append({"quien": "Tu", "texto": pregunta_libre})
-            respuesta = responder_asistente(pregunta_libre)
-            st.session_state.chat.append({"quien": "Asistente", "texto": respuesta})
-        else:
-            st.warning("Escribe una pregunta primero")
-
-    if st.button("Borrar chat"):
-        st.session_state.chat = [{"quien": "Asistente", "texto": "Hola! Soy el Asistente SATE. Preguntame por un alumno o por el grupo."}]
-
-    st.divider()
-    st.subheader("Chat con el Asistente")
-    for m in st.session_state.chat:
-        if m["quien"] == "Tu":
-            st.info(f"**Tu:** {m['texto']}")
-        else:
-            st.success(f"**Asistente SATE:** {m['texto']}")
+# =========================================================
+# 🏆 RESUMEN FINAL DE LOS 12 SALONES
+# =========================================================
+st.divider()
+st.markdown("<div class='banner-verde'>🏆 📊 RESUMEN DE LOS 12 SALONES 📊 🏆</div>", unsafe_allow_html=True)
+st.write("")
+resumen=datos.groupby(["salon","semaforo"]).size().unstack(fill_value=0)
+for col in ["🔴 ROJO","🟡 AMARILLO","🟢 VERDE"]:
+    if col not in resumen.columns: resumen[col]=0
+st.dataframe(resumen[["🔴 ROJO","🟡 AMARILLO","🟢 VERDE"]], use_container_width=True)
+st.caption("SATE | TODO TODO INTEGRADO | 12 Salones x 20 = 240 alumnos | 📚 Salón | 👩‍🎓 Estudiante | 📋 Materias | 🎛️ Simulador | 📊 Lista | 🤖 Asistente")
