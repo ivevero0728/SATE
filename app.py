@@ -3,7 +3,7 @@ import pandas as pd
 import numpy as np
 from datetime import date
 
-st.set_page_config(page_title="SATE - Clasifica Estudios", page_icon="🎓", layout="wide")
+st.set_page_config(page_title="SATE - Sistema de Alerta Temprana Escolar", page_icon="🎓", layout="wide")
 
 # ===== ESTILO INTEGRADO - COLOR + SÍMBOLOS =====
 st.markdown("""
